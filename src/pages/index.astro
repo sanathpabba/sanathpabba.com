@@ -23,6 +23,29 @@ const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
+
+// Subdomains of sanathpabba.com. Flip `live` to true once each one is deployed.
+const sites = [
+  {
+    name: "blog.sanathpabba.com",
+    // blog.sanathpabba.com redirects here (see vercel.json).
+    href: getRelativeLocaleUrl(locale, "posts"),
+    description: "Articles and notes.",
+    live: true,
+  },
+  {
+    name: "apps.sanathpabba.com",
+    href: "https://apps.sanathpabba.com",
+    description: "Small apps and experiments.",
+    live: false,
+  },
+  {
+    name: "databricks.sanathpabba.com",
+    href: "https://databricks.sanathpabba.com",
+    description: "Databricks guides, demos and projects.",
+    live: false,
+  },
+];
 ---
 
 <Layout>
@@ -35,7 +58,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
   >
     <section id="hero" class="border-border border-b pt-8 pb-6">
       <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        Mingalaba
+        Hi, I'm Sanath
       </h1>{" "}
       <a
         target="_blank"
@@ -53,20 +76,17 @@ const homePath = getRelativeLocaleUrl(locale, "");
       </a>
 
       <p>
-        AstroPaper is a minimal, responsive, accessible and SEO-friendly Astro
-        blog theme. This theme follows best practices and provides accessibility
-        out of the box. Light and dark mode are supported by default. Moreover,
-        additional color schemes can also be configured.
+        Welcome to my corner of the web. I write about the things I build and
+        learn, with a focus on data engineering and Databricks.
       </p>
       <p class="mt-2">
-        Read the blog posts or check{" "}
+        Read the latest posts below, or find out more{" "}
         <LinkButton
           class="hover:text-accent underline decoration-dashed underline-offset-4"
-          href="https://github.com/satnaing/astro-paper#readme"
+          href={getRelativeLocaleUrl(locale, "about")}
         >
-          README
-        </LinkButton>{" "}
-        for more info.
+          about me
+        </LinkButton>.
       </p>
       {
         socials.length > 0 && (
@@ -78,6 +98,34 @@ const homePath = getRelativeLocaleUrl(locale, "");
           </div>
         )
       }
+    </section>
+
+    <section id="sections" class="border-border border-b pt-10 pb-6">
+      <h2 class="text-2xl font-semibold tracking-wide">Around the site</h2>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-3">
+        {
+          sites.map(({ name, href, description, live }) => (
+            <li class="border-border rounded-md border p-4">
+              {live ? (
+                <a
+                  href={href}
+                  class="text-accent text-lg font-medium underline-offset-4 hover:underline"
+                >
+                  {name}
+                </a>
+              ) : (
+                <span class="text-lg font-medium opacity-80">
+                  {name}{" "}
+                  <span class="text-sm font-normal opacity-70">
+                    (coming soon)
+                  </span>
+                </span>
+              )}
+              <p class="mt-1 text-sm opacity-80">{description}</p>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     {
