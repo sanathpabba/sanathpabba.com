@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Executive palette: navy ink on warm paper, with a restrained brass accent.
+ * Change these variables to re-theme the whole site.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg: #f8f7f3;
+  --fg: #0f1b2d;
+  --muted: #56606e;
+  --subtle: #efede6;
+  --line: #e0ddd3;
+  --card: #ffffff;
+  --accent: #1d3b5f; /* navy */
+  --gold: #9a7536; /* brass */
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --fg: #e7ebf1;
+  --muted: #9aa5b5;
+  --subtle: #131d2e;
+  --line: #233049;
+  --card: #0f1828;
+  --accent: #9cbbe0;
+  --gold: #d1b27a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth bg-bg text-fg antialiased;
+  }
+  body {
+    @apply min-h-svh font-sans;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--gold) 28%, transparent);
+  }
+  :focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-accent;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+@utility card {
+  @apply rounded-lg border border-line bg-card transition-colors duration-200;
+}
+
+@utility card-hover {
+  @apply hover:border-accent/40;
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-5xl px-6 sm:px-8;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.18em] text-gold uppercase;
+}
+
+/* Blog post body */
+.post {
+  @apply prose prose-lg max-w-none;
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-bullets: var(--gold);
+  --tw-prose-counters: var(--gold);
+  --tw-prose-quotes: var(--muted);
+  --tw-prose-quote-borders: var(--gold);
+  --tw-prose-code: var(--fg);
+  --tw-prose-hr: var(--line);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+}
+.post h2,
+.post h3 {
+  @apply font-serif;
+}
+.post code {
+  @apply rounded bg-subtle px-1.5 py-0.5 font-mono text-[0.88em] before:content-none after:content-none;
+}
+.post pre {
+  @apply rounded-lg border border-line bg-subtle font-mono text-fg;
+}
+.post pre code {
+  @apply bg-transparent p-0;
+}

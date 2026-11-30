@@ -1,27 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "astro",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm build",
-  "outputDirectory": "dist",
+  "framework": "nextjs",
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.sanathpabba.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.sanathpabba.com"
+        }
+      ],
       "destination": "https://sanathpabba.com/:path*",
       "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [{ "type": "host", "value": "blog.sanathpabba.com" }],
-      "destination": "https://sanathpabba.com/posts/",
-      "permanent": false
-    },
-    {
-      "source": "/:path+",
-      "has": [{ "type": "host", "value": "blog.sanathpabba.com" }],
-      "destination": "https://sanathpabba.com/posts/:path+",
-      "permanent": false
     }
   ]
 }

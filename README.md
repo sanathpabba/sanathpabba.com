@@ -1,80 +1,93 @@
 # sanathpabba.com
 
-Source for [sanathpabba.com](https://sanathpabba.com): my personal site and blog. Built with [Astro](https://astro.build/) on the [AstroPaper](https://github.com/satnaing/astro-paper) theme, deployed on [Vercel](https://vercel.com/).
+Personal site of Sanath Pabba. Built from scratch with [Next.js](https://nextjs.org/) (App Router) and [Tailwind CSS](https://tailwindcss.com/) v4, deployed on [Vercel](https://vercel.com/).
 
-## Domains
+## Pages
 
-| Domain                       | What it serves                                  | Where it lives                 |
-| ---------------------------- | ----------------------------------------------- | ------------------------------ |
-| `sanathpabba.com`            | Home page, about, blog                          | This repo (Vercel project)     |
-| `www.sanathpabba.com`        | Redirects to `sanathpabba.com`                  | This repo (`vercel.json`)      |
-| `blog.sanathpabba.com`       | Redirects to `sanathpabba.com/posts/`           | This repo (`vercel.json`)      |
-| `apps.sanathpabba.com`       | Apps and experiments (planned)                  | Separate repo + Vercel project |
-| `databricks.sanathpabba.com` | Databricks guides, demos and projects (planned) | Separate repo + Vercel project |
+| Route                                             | What it shows                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| `/`                                               | Hero, stats, featured projects, latest posts, subdomain cards |
+| `/about`                                          | Bio, experience timeline, skills, education, certifications   |
+| `/projects`                                       | All projects                                                  |
+| `/blog`                                           | Posts list; `/blog/<slug>` for each post                      |
+| `/rss.xml`                                        | RSS feed                                                      |
+| `/sitemap.xml`, `/robots.txt`, `/opengraph-image` | Generated SEO files and social preview image                  |
 
-When a planned subdomain goes live, set `live: true` for it in `src/pages/index.astro` so the home page links to it.
+## Editing content
 
-## Local development
+Almost everything is plain data, so you rarely need to touch components:
 
-Requires Node 22.23+ and pnpm (`corepack enable` installs the version pinned in `package.json`).
+- **Profile, skills, education, certifications, awards, subdomains:** `lib/site.ts`
+- **Experience timeline:** `lib/experience.ts`
+- **Projects:** `lib/projects.ts` (set `featured: true` to show one on the home page)
+- **Colours:** CSS variables at the top of `app/globals.css` (`--violet`, `--pink`, `--cyan`)
 
-```bash
-pnpm install
-pnpm dev        # http://localhost:4321
-pnpm build      # type-check, build to dist/, build the search index
-pnpm preview    # serve dist/
-pnpm lint && pnpm format:check
-```
+### Writing a post
 
-## Writing a post
-
-Add a Markdown or MDX file to `src/content/posts/`:
+Add a Markdown file to `content/posts/`. The file name becomes the URL (`my-post.md` → `/blog/my-post`):
 
 ```md
 ---
-pubDatetime: 2026-12-01T09:00:00-05:00
 title: "Post title"
-description: "One-line summary used in listings and social previews."
+date: 2026-12-01
+description: "One-line summary for listings and social previews."
 tags:
   - databricks
 draft: false
 ---
 
-Post body…
+Post body in Markdown…
 ```
 
-Push to `main` and Vercel deploys it. `draft: true` keeps a post out of the build.
+Posts with `draft: true` are not published. Push to `main` and Vercel deploys.
 
-## Configuration
+## Local development
 
-- Site settings, social links and features: `astro-paper.config.ts`
-- About page: `src/content/pages/about.md`
-- Home page: `src/pages/index.astro`
-- Colours: `src/styles/theme.css`
-- Analytics or extra `<head>` tags: `src/custom/`
+Requires Node 20.9+.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run build        # production build
+npm start            # serve the build
+npm run lint && npm run format:check
+```
+
+## Subdomains
+
+Every section lives in this repo and can be served on its own subdomain:
+
+| Section      | Page                | Subdomain                      |
+| ------------ | ------------------- | ------------------------------ |
+| Blog         | `app/blog/`         | `blog.sanathpabba.com`         |
+| Apps         | `app/apps/`         | `apps.sanathpabba.com`         |
+| Databricks   | `app/databricks/`   | `databricks.sanathpabba.com`   |
+| AI Lab       | `app/ai/`           | `ai.sanathpabba.com`           |
+| Architecture | `app/architecture/` | `architecture.sanathpabba.com` |
+| Mentoring    | `app/mentoring/`    | `mentoring.sanathpabba.com`    |
+| Advisory     | `app/advisory/`     | `advisory.sanathpabba.com`     |
+
+- The list lives in `lib/subdomains.ts`. It drives the cube launcher (bottom-right of every page), the home page grid and the sitemap.
+- `proxy.ts` rewrites `<section>.sanathpabba.com/...` to `/<section>/...`, and redirects main-site pages (e.g. `ai.sanathpabba.com/about`) to `sanathpabba.com`.
+- Until DNS is set up, links use paths (`/ai`, `/apps`…). Set `NEXT_PUBLIC_USE_SUBDOMAINS=true` in Vercel to switch links to the subdomains.
+- Locally, `http://ai.localhost:3000` (any section) shows the subdomain version in Chrome, Edge and Firefox.
+
+To add a section: add it to `SUBDOMAINS` in `lib/subdomains.ts`, give it an icon in `components/SubdomainIcon.tsx`, and create `app/<slug>/page.tsx`.
 
 ## Deployment (Vercel)
 
-1. On [vercel.com/new](https://vercel.com/new), import `sanathpabba/sanathpabba.com`. Vercel picks up the settings in `vercel.json`; no environment variables are needed.
-2. In the project, go to **Settings → Domains** and add `sanathpabba.com`, `www.sanathpabba.com` and `blog.sanathpabba.com`.
-3. At your domain registrar, add the DNS records Vercel shows. They are normally:
+1. Import this repo at [vercel.com/new](https://vercel.com/new). Vercel detects Next.js; no settings needed.
+2. In **Settings → Domains**, add `sanathpabba.com`, `www.sanathpabba.com`, and each section subdomain (`blog.`, `apps.`, `databricks.`, `ai.`, `architecture.`, `mentoring.`, `advisory.`).
+3. At your domain registrar, add the records Vercel shows, typically:
 
-   | Type  | Name   | Value                  |
-   | ----- | ------ | ---------------------- |
-   | A     | `@`    | `76.76.21.21`          |
-   | CNAME | `www`  | `cname.vercel-dns.com` |
-   | CNAME | `blog` | `cname.vercel-dns.com` |
+   | Type  | Name                                                                                          | Value                  |
+   | ----- | --------------------------------------------------------------------------------------------- | ---------------------- |
+   | A     | `@`                                                                                           | `76.76.21.21`          |
+   | CNAME | `www`                                                                                         | `cname.vercel-dns.com` |
+   | CNAME | `blog`, `apps`, `databricks`, `ai`, `architecture`, `mentoring`, `advisory` (one record each) | `cname.vercel-dns.com` |
 
-   Use the exact values Vercel displays if they differ. Remove any old `A`/`CNAME` records for those names (for example the registrar's parking page).
+   Remove any old records for those names (for example a parking page).
 
-Every push to `main` deploys to production, and every pull request gets a preview URL.
+4. Once the subdomains show **Valid Configuration** in Vercel, add the environment variable `NEXT_PUBLIC_USE_SUBDOMAINS=true` (Production) and redeploy.
 
-### Adding a subdomain later
-
-1. Create the new project (for example `apps`) in its own repo and import it into Vercel.
-2. In that project, add the domain `apps.sanathpabba.com`.
-3. At the registrar, add `CNAME apps → cname.vercel-dns.com`.
-
-## License
-
-The AstroPaper theme code is MIT licensed (see `LICENSE`). Post content © Sanath Pabba.
+`www.sanathpabba.com` redirects to `sanathpabba.com` (see `vercel.json`). Every push to `main` deploys to production, and every pull request gets a preview URL.
