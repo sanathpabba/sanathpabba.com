@@ -27,6 +27,7 @@ const homePath = getRelativeLocaleUrl(locale, "");
 // Subdomains of sanathpabba.com. Flip `live` to true once each one is deployed.
 const sites = [
   {
+    title: "Blog",
     name: "blog.sanathpabba.com",
     // blog.sanathpabba.com redirects here (see vercel.json).
     href: getRelativeLocaleUrl(locale, "posts"),
@@ -34,12 +35,14 @@ const sites = [
     live: true,
   },
   {
+    title: "Apps",
     name: "apps.sanathpabba.com",
     href: "https://apps.sanathpabba.com",
     description: "Small apps and experiments.",
     live: false,
   },
   {
+    title: "Databricks",
     name: "databricks.sanathpabba.com",
     href: "https://databricks.sanathpabba.com",
     description: "Databricks guides, demos and projects.",
@@ -104,24 +107,27 @@ const sites = [
       <h2 class="text-2xl font-semibold tracking-wide">Around the site</h2>
       <ul class="mt-4 grid gap-4 sm:grid-cols-3">
         {
-          sites.map(({ name, href, description, live }) => (
-            <li class="border-border rounded-md border p-4">
-              {live ? (
-                <a
-                  href={href}
-                  class="text-accent text-lg font-medium underline-offset-4 hover:underline"
-                >
-                  {name}
-                </a>
-              ) : (
-                <span class="text-lg font-medium opacity-80">
-                  {name}{" "}
-                  <span class="text-sm font-normal opacity-70">
-                    (coming soon)
+          sites.map(({ title, name, href, description, live }) => (
+            <li class="border-border flex flex-col rounded-md border p-4">
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                {live ? (
+                  <a
+                    href={href}
+                    class="text-accent text-lg font-semibold underline-offset-4 hover:underline"
+                  >
+                    {title}
+                  </a>
+                ) : (
+                  <span class="text-lg font-semibold opacity-80">{title}</span>
+                )}
+                {!live && (
+                  <span class="border-border rounded-full border px-2 py-0.5 text-xs whitespace-nowrap opacity-70">
+                    coming soon
                   </span>
-                </span>
-              )}
-              <p class="mt-1 text-sm opacity-80">{description}</p>
+                )}
+              </div>
+              <span class="mt-1 text-xs break-all opacity-60">{name}</span>
+              <p class="mt-2 text-sm opacity-80">{description}</p>
             </li>
           ))
         }
